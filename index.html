@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TTAL İtiraf Sayfası</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* --- DESIGN SYSTEM V13.0 (ACİL ONARIM) --- */
+        :root {
+            --bg-dark: #0f172a;
+            --primary: #6366f1;
+            --accent: #ec4899;
+            --gold: #f59e0b;
+            --purple: #a855f7;
+            --green: #22c55e;
+            --orange: #f97316;
+            --glass-bg: rgba(30, 41, 59, 0.95);
+            --radius: 20px;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #020617;
+            background-image: radial-gradient(at 50% 0%, #1e1b4b 0px, transparent 50%);
+            color: #f8fafc;
+            min-height: 100vh;
+            padding-bottom: 100px;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* --- KRİTİK DÜZELTME: TIKLAMA ENGELİNİ KALDIRMA --- */
+        #snow-container, #emoji-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none !important; /* Tıklamayı engellemez */
+            z-index: 0; /* En arkada durur */
+        }
+        
+        .snowflake { position: absolute; color: white; opacity: 0.3; animation: fall linear infinite; }
+        @keyframes fall { to { transform: translateY(105vh); opacity: 0; } }
+
+        /* HEADER */
+        header { text-align: center; padding: 40px 20px 20px; position: relative; z-index: 10; }
+        .brand-title {
+            font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 2.2rem;
+            text-transform: uppercase; letter-spacing: -1px;
+            background: linear-gradient(to bottom, #fff, #94a3b8); -webkit-background-clip: text; color: transparent;
+            text-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            margin-bottom: 5px;
+        }
+        .year-badge {
+            background: var(--primary); color: white; padding: 4px 12px; border-radius: 8px; font-size: 0.9rem;
+            position: relative; top: -10px; box-shadow: 0 4px 0 #4338ca; font-weight: bold;
+        }
+        .year-badge::after { content: '🎅'; position: absolute; top: -22px; right: -12px; font-size: 1.8rem; transform: rotate(15deg); }
+
+        /* LAYOUT */
+        .main-container {
+            max-width: 1200px; margin: 0 auto; padding: 0 15px;
+            display: grid; grid-template-columns: 1fr; gap: 25px;
+            position: relative; z-index: 5;
+        }
+        @media (min-width: 900px) {
+            .main-container { grid-template-columns: 280px 1fr 280px; align-items: start; }
+            .sidebar-left, .sidebar-right { display: block; }
+            .bottom-nav { display: none !important; }
+        }
+        @media (max-width: 899px) { .sidebar-left, .sidebar-right { display: none; } }
+
+        /* GLASS PANEL */
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius);
+            padding: 25px; margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            animation: fadeIn 0.5s ease;
+            position: relative; z-index: 10; /* İçerik önde olsun */
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* BUTONLAR */
+        .btn-3d {
+            width: 100%; padding: 15px; border: none; border-radius: 16px;
+            font-weight: 800; font-family: 'Outfit', sans-serif; text-transform: uppercase; letter-spacing: 0.5px;
+            color: white; cursor: pointer; transition: all 0.1s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            position: relative; z-index: 20; /* Butonlar en önde */
+        }
+        .btn-primary { background: var(--primary); box-shadow: 0 5px 0 #4338ca; }
+        .btn-accent { background: var(--accent); box-shadow: 0 5px 0 #be185d; }
+        .btn-gold { background: var(--gold); box-shadow: 0 5px 0 #b45309; }
+        .btn-dark { background: #334155; box-shadow: 0 5px 0 #1e293b; color: #cbd5e1; }
+        .btn-danger { background: #ef4444; box-shadow: 0 5px 0 #b91c1c; }
+        .btn-3d:active { top: 5px; box-shadow: 0 0 0 transparent; transform: scale(0.98); }
+
+        /* KATEGORİ IZGARASI */
+        .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
+        .cat-option {
+            background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px;
+            text-align: center; cursor: pointer; font-weight: bold; font-size: 0.85rem;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.4); transition: 0.1s; border: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+        }
+        .cat-option.selected { background: var(--primary); border-color: var(--primary); box-shadow: 0 4px 0 #3730a3; }
+
+        /* TAKVİM */
+        .calendar-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+        .calendar-table td { background: rgba(255,255,255,0.05); padding: 12px 10px; font-size: 0.8rem; }
+        .calendar-table tr td:first-child { border-radius: 12px 0 0 12px; border-left: 3px solid var(--primary); font-weight: bold; color: var(--accent); }
+        .calendar-table tr td:last-child { border-radius: 0 12px 12px 0; text-align: right; color: #94a3b8; width: 80px;}
+        .cal-date { display: block; font-size: 0.7rem; color: #cbd5e1; font-weight: normal; margin-top: 2px; }
+        .cal-class { display: inline-block; background: rgba(255,255,255,0.1); padding: 2px 5px; border-radius: 4px; font-size: 0.7rem; margin-top:2px; }
+
+        /* MOBİL NAV */
+        .bottom-nav {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 95%; max-width: 450px; height: 70px;
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px);
+            border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-evenly; align-items: center;
+            z-index: 999; box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+        .nav-item { color: #94a3b8; font-size: 1.4rem; padding: 10px; transition: 0.3s; cursor: pointer; }
+        .nav-item.active { color: var(--primary); transform: translateY(-5px); text-shadow: 0 0 15px var(--primary); }
+
+        /* DİĞERLERİ */
+        .post-card { background: rgba(255,255,255,0.03); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 20px; position: relative; }
+        .ship-card { background: linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(99, 102, 241, 0.1)); border: 2px solid rgba(236, 72, 153, 0.3); border-radius: 24px; padding: 25px; text-align: center; margin-bottom: 20px; }
+        .tag { padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.2); margin-left: 5px; }
+        .comments-area { margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); display: none; }
+        .comment-item { font-size: 0.9rem; margin-bottom: 8px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 8px; }
+        
+        /* PROFİL */
+        .profile-avatar { width: 100px; height: 100px; background: linear-gradient(45deg, var(--primary), var(--accent)); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; color: white; }
+        input { margin-bottom: 10px; }
+
+        .hidden { display: none !important; }
+        .admin-only { display: none; }
+        
+        /* Animasyon */
+        .emoji-pop { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); font-size: 6rem; z-index: 1000; pointer-events: none; animation: popAnim 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+        @keyframes popAnim { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; } 50% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(2); opacity: 0; } }
+        
+        #error-banner { position: fixed; top: 0; left: 0; width: 100%; background: #ef4444; color: white; text-align: center; padding: 10px; z-index: 9999; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="error-banner"></div>
+
+    <audio id="s-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+    <audio id="s-pop" src="https://assets.mixkit.co/active_storage/sfx/2578/2578-preview.mp3"></audio>
+    <audio id="s-magic" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+    <audio id="s-error" src="https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3"></audio>
+
+    <div id="snow-container"></div>
+    <div id="emoji-overlay"></div>
+
+    <header>
+        <h1 class="brand-title">TTAL İtiraf Sayfası</h1>
+        <span class="year-badge">2026</span>
+    </header>
+
+    <div class="main-container">
+        <div class="sidebar-left">
+            <div class="glass-panel">
+                <h3 style="margin-top:0">Menü</h3>
+                <button class="btn-3d btn-dark" onclick="window.navTo('home')" style="margin-bottom:10px;"><i class="fas fa-home"></i> Ana Sayfa</button>
+                <button class="btn-3d btn-dark" onclick="window.navTo('profile')" style="margin-bottom:10px;"><i class="fas fa-user"></i> Profilim</button>
+                <button class="btn-3d btn-dark" onclick="window.navTo('best')" style="margin-bottom:10px;"><i class="fas fa-trophy" style="color:var(--gold)"></i> Hall of Fame</button>
+                <button class="btn-3d btn-dark" onclick="window.navTo('ship')" style="margin-bottom:10px;"><i class="fas fa-heart" style="color:var(--accent)"></i> Ship Makinesi</button>
+                <button class="btn-3d btn-dark" onclick="window.navTo('calendar')" style="margin-bottom:10px;"><i class="fas fa-calendar-alt"></i> Takvim</button>
+                <button class="btn-3d btn-dark" onclick="window.navTo('polls')" style="margin-bottom:10px;"><i class="fas fa-poll"></i> Anket</button>
+                <button class="btn-3d btn-dark" onclick="window.navTo('contact')"><i class="fas fa-envelope"></i> İletişim</button>
+                <button id="btn-admin-panel" class="btn-3d btn-gold admin-only" onclick="window.navTo('adminbox')" style="margin-top:20px;"><i class="fas fa-lock"></i> Admin</button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="auth-screen" class="glass-panel" style="text-align:center;">
+                <h2 style="color:var(--primary); font-family:'Outfit'; font-size:2rem; margin-bottom:10px;">Giriş Yap</h2>
+                <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:20px;">Lütfen devam etmek için giriş yap.</p>
+                <form id="auth-form">
+                    <div id="register-fields" class="hidden">
+                        <input type="text" id="reg-nickname" placeholder="Takma Ad (Örn: Gececi)">
+                    </div>
+                    <input type="email" id="email" placeholder="Email Adresi" required>
+                    <input type="password" id="password" placeholder="Şifre" required>
+                    <button type="submit" id="submit-btn" class="btn-3d btn-primary">Giriş Yap</button>
+                </form>
+                <div style="margin-top:20px; display:flex; gap:10px;">
+                    <button id="toggle-auth" class="btn-3d btn-dark">Hesap Oluştur</button>
+                    <button onclick="window.continueAsGuest()" class="btn-3d btn-dark" style="border:1px solid var(--primary); color:var(--primary);">Misafir (Sadece Oku)</button>
+                </div>
+            </div>
+
+            <div id="page-profile" class="page-section hidden">
+                <div class="glass-panel">
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="p-avatar">?</div>
+                        <h2 class="profile-name" id="p-name">Yükleniyor...</h2>
+                        <p class="profile-email" id="p-email">...</p>
+                    </div>
+                    <div class="glass-panel" style="background:rgba(0,0,0,0.2);">
+                        <h3>✏️ Profili Düzenle</h3>
+                        <input type="text" id="edit-nickname" placeholder="Yeni Takma Ad">
+                        <button onclick="window.updateProfile()" class="btn-3d btn-primary">Kaydet</button>
+                    </div>
+                    <button onclick="window.logout()" class="btn-3d btn-dark" style="background:#ef4444; color:white; margin-top:20px;">Çıkış Yap</button>
+                </div>
+            </div>
+
+            <div id="page-home" class="page-section hidden">
+                <div id="posting-area" class="glass-panel">
+                    <h3>📢 Ne Paylaşmak İstersin?</h3>
+                    <div class="cat-grid">
+                        <div class="cat-option selected" onclick="window.selectCat('Genel', '📢', 's-click', this)"><i class="fas fa-bullhorn"></i> Genel</div>
+                        <div class="cat-option" onclick="window.selectCat('Aşk', '❤️', 's-pop', this)"><i class="fas fa-heart"></i> Aşk & Crush</div>
+                        <div class="cat-option" onclick="window.selectCat('Komik', '😂', 's-laugh', this)"><i class="fas fa-laugh-squint"></i> Komik Anı</div>
+                        <div class="cat-option" onclick="window.selectCat('Öğretmen', '👩‍🏫', 's-pop', this)"><i class="fas fa-chalkboard-teacher"></i> Öğr. Replik</div>
+                        <div class="cat-option" onclick="window.selectCat('Kantin', '🍔', 's-click', this)"><i class="fas fa-hamburger"></i> Kantin</div>
+                        <div class="cat-option" onclick="window.selectCat('Sınav', '📝', 's-error', this)"><i class="fas fa-file-alt"></i> Sınav & Kopya</div>
+                    </div>
+                    <input type="hidden" id="post-cat" value="Genel">
+                    <textarea id="post-text" rows="3" placeholder="İçini dök... (Anonim)"></textarea>
+                    <button onclick="window.submitPost()" class="btn-3d btn-primary"><i class="fas fa-paper-plane"></i> Paylaş</button>
+                </div>
+                <div id="guest-warning" class="glass-panel hidden" style="text-align:center; border:1px solid var(--gold);">
+                    <h3 style="color:var(--gold);">🔒 Misafir Modu</h3>
+                    <p>Paylaşım yapmak için giriş yapmalısın.</p>
+                </div>
+                <div id="feed-container"></div>
+            </div>
+
+            <div id="page-best" class="page-section hidden">
+                <div class="glass-panel" style="text-align:center; border:2px solid var(--gold);">
+                    <h2 style="color:var(--gold);">🏆 HALL OF FAME</h2>
+                    <div id="best-content">Yükleniyor...</div>
+                </div>
+            </div>
+
+            <div id="page-ship" class="page-section hidden">
+                <div class="glass-panel" style="border: 2px solid var(--accent);">
+                    <h3 style="color:var(--accent); text-align:center;">💘 Cross-Class Ship</h3>
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="ship-name1" placeholder="1. Kişi">
+                        <input type="text" id="ship-name2" placeholder="2. Kişi">
+                    </div>
+                    <div style="display:flex; gap:10px; margin-bottom:15px;">
+                        <select id="ship-c1"><option value="">Sınıf 1</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
+                        <select id="ship-c2"><option value="">Sınıf 2</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
+                    </div>
+                    <button onclick="window.submitShip()" class="btn-3d btn-accent"><i class="fas fa-magic"></i> Shipple!</button>
+                </div>
+                <div id="ship-feed"></div>
+            </div>
+
+            <div id="page-calendar" class="page-section hidden">
+                <div class="glass-panel">
+                    <h3>📅 1. Dönem 2. Sınav Takvimi</h3>
+                    <table class="calendar-table">
+                        <thead><tr><th>Tarih/Ders</th><th>Sınıflar</th><th>Saat</th></tr></thead>
+                        <tbody>
+                            <tr><td>02.01.26 <span class="cal-date">FİZİK</span></td><td><span class="cal-class">9,10,11,12</span></td><td>3. Saat</td></tr>
+                            <tr><td>02.01.26 <span class="cal-date">İSLAM BİLİM T.</span></td><td><span class="cal-class">10</span></td><td>8. Saat</td></tr>
+                            <tr><td>02.01.26 <span class="cal-date">SİYER</span></td><td><span class="cal-class">9</span></td><td>8. Saat</td></tr>
+                            <tr><td>02.01.26 <span class="cal-date">KLASİK AHLAK</span></td><td><span class="cal-class">11,12</span></td><td>8. Saat</td></tr>
+                            <tr><td>05.01.26 <span class="cal-date">MATEMATİK</span></td><td><span class="cal-class">Tümü</span></td><td>3. Saat</td></tr>
+                            <tr><td>05.01.26 <span class="cal-date">FELSEFE</span></td><td><span class="cal-class">10,11</span></td><td>8. Saat</td></tr>
+                            <tr><td>05.01.26 <span class="cal-date">ALMANCA</span></td><td><span class="cal-class">12</span></td><td>8. Saat</td></tr>
+                            <tr><td>06.01.26 <span class="cal-date" style="color:yellow">BİYOLOJİ</span></td><td><span class="cal-class">Tümü</span></td><td>3. Saat</td></tr>
+                            <tr><td>06.01.26 <span class="cal-date" style="color:yellow">İNGİLİZCE</span></td><td><span class="cal-class">Tümü</span></td><td>8. Saat</td></tr>
+                            <tr><td>07.01.26 <span class="cal-date">COĞRAFYA</span></td><td><span class="cal-class">9,10,12</span></td><td>3. Saat</td></tr>
+                            <tr><td>07.01.26 <span class="cal-date">DİN KÜLTÜRÜ</span></td><td><span class="cal-class">Tümü</span></td><td>6. Saat</td></tr>
+                            <tr><td>07.01.26 <span class="cal-date">TÜRK DÜŞÜNCE</span></td><td><span class="cal-class">10</span></td><td>8. Saat</td></tr>
+                            <tr><td>07.01.26 <span class="cal-date">ADAB-I MUAŞERET</span></td><td><span class="cal-class">9</span></td><td>8. Saat</td></tr>
+                            <tr><td>08.01.26 <span class="cal-date">KİMYA</span></td><td><span class="cal-class">Tümü</span></td><td>3. Saat</td></tr>
+                            <tr><td>08.01.26 <span class="cal-date">SAĞLIK BİLGİSİ</span></td><td><span class="cal-class">9</span></td><td>8. Saat</td></tr>
+                            <tr><td>08.01.26 <span class="cal-date">ASTRONOMİ</span></td><td><span class="cal-class">10</span></td><td>8. Saat</td></tr>
+                            <tr><td>08.01.26 <span class="cal-date">GİRİŞİMCİLİK</span></td><td><span class="cal-class">11</span></td><td>8. Saat</td></tr>
+                            <tr><td>09.01.26 <span class="cal-date">T.DİLİ EDEBİYAT</span></td><td><span class="cal-class">Tümü</span></td><td>3. Saat</td></tr>
+                            <tr><td>09.01.26 <span class="cal-date">TARİH/İNKILAP</span></td><td><span class="cal-class">Tümü</span></td><td>8. Saat</td></tr>
+                            <tr><td>12.01.26 <span class="cal-date">DÜŞÜNME EĞT.</span></td><td><span class="cal-class">9</span></td><td>3. Saat</td></tr>
+                            <tr><td>12.01.26 <span class="cal-date">İKLİM/ÇEVRE</span></td><td><span class="cal-class">10</span></td><td>3. Saat</td></tr>
+                            <tr><td>12.01.26 <span class="cal-date">PROJE TASARIM</span></td><td><span class="cal-class">9,10</span></td><td>5. Saat</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="page-polls" class="page-section hidden">
+                <div class="glass-panel" style="text-align: center;">
+                    <h3>📊 Haftanın Anketi</h3>
+                    <div class="post-card">
+                        <p style="font-size:1.2rem; font-weight:bold; margin-bottom:20px;">Sınavlara hazır mısın?</p>
+                        <button onclick="window.votePoll('poll_exam', 'evet')" class="btn-3d btn-dark" style="margin-bottom:15px; color:var(--green); border:1px solid var(--green);">💪 Bomba Gibiyim (<span id="p-yes">0</span>)</button>
+                        <button onclick="window.votePoll('poll_exam', 'hayir')" class="btn-3d btn-dark" style="color:var(--accent); border:1px solid var(--accent);">😭 Bittim Ben (<span id="p-no">0</span>)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-contact" class="page-section hidden">
+                <div class="glass-panel">
+                    <h3>💌 Admin'e Mesaj</h3>
+                    <textarea id="contact-msg" rows="4" placeholder="Sadece admin görür..."></textarea>
+                    <button onclick="window.sendContact()" class="btn-3d btn-gold">Gönder</button>
+                </div>
+            </div>
+
+            <div id="page-adminbox" class="page-section hidden">
+                <div class="glass-panel" style="border:2px solid var(--gold);">
+                    <h3 style="color:var(--gold);">🔐 Admin Paneli</h3>
+                    <button onclick="window.nukeFeed()" class="btn-3d btn-danger" style="margin-bottom:20px;">⚠️ TÜM İTİRAFLARI SİL (Temizlik)</button>
+                    <h4 style="color:var(--gold);">Gelen Mesajlar</h4>
+                    <div id="admin-msg-feed"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="sidebar-right">
+            <div class="glass-panel">
+                <h3>📢 Duyuru</h3>
+                <p style="font-size:0.9rem; color:#cbd5e1;">Hatalar düzeltildi! Artık her şey sorunsuz çalışıyor.</p>
+                <a href="https://www.instagram.com/ttalitiraf2026/" target="_blank" class="btn-3d btn-accent" style="text-decoration:none; margin-top:15px; display:flex;">
+                    <i class="fab fa-instagram"></i> Instagram
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="window.navTo('home')"><i class="fas fa-home"></i></div>
+        <div class="nav-item" onclick="window.navTo('profile')"><i class="fas fa-user"></i></div>
+        <div class="nav-item" onclick="window.navTo('ship')"><i class="fas fa-heart"></i></div>
+        <div class="nav-item" onclick="window.navTo('calendar')"><i class="fas fa-calendar-alt"></i></div>
+        <div class="nav-item" onclick="window.navTo('contact')"><i class="fas fa-envelope"></i></div>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, updateDoc, doc, increment, deleteDoc, getDoc, setDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // Firebase Config (Senin Anahtarların)
+      const firebaseConfig = {
+  apiKey: "AIzaSyClAvkGQOkBTPxNcWcEMbYGo5Sby1bWNZ8",
+  authDomain: "ttal-itiraf-b3474.firebaseapp.com",
+  projectId: "ttal-itiraf-b3474",
+  storageBucket: "ttal-itiraf-b3474.firebasestorage.app",
+  messagingSenderId: "291062345026",
+  appId: "1:291062345026:web:ffaa907347cbeb60a86cdb"
+};
+
+        const ADMIN_EMAIL = "mustafayakut.safiye@gmail.com";
+        
+        let app, auth, db;
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (error) {
+            document.getElementById('error-banner').style.display = 'block';
+            document.getElementById('error-banner').innerText = "HATA: Firebase Bağlantısı Kurulamadı (Kota Dolu Olabilir)";
+            console.error("Firebase Init Error:", error);
+        }
+
+        let currentUser = null; let isGuest = false;
+        const play = (id) => { const a = document.getElementById(id); if(a){ a.currentTime=0; a.play().catch(()=>{}); } };
+        const showEmojiPop = (icon) => { const o = document.getElementById('emoji-overlay'); o.innerHTML = `<div class="emoji-pop">${icon}</div>`; setTimeout(() => o.innerHTML = '', 1000); };
+
+        // GLOBAL FONKSİYONLAR (WINDOW'A BAĞLAMA)
+        window.navTo = (tab) => {
+            play('s-click');
+            if(tab === 'profile' && isGuest) return Swal.fire("Misafirsin", "Üye olmalısın.", "warning");
+            document.querySelectorAll('.page-section').forEach(e => e.classList.add('hidden'));
+            document.getElementById(`page-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+            if(event.currentTarget && event.currentTarget.classList.contains('nav-item')) event.currentTarget.classList.add('active');
+            if(tab === 'profile' && currentUser) loadProfile();
+        };
+
+        window.selectCat = (catName, icon, soundId, el) => {
+            document.querySelectorAll('.cat-option').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('post-cat').value = catName;
+            play(soundId);
+            showEmojiPop(icon);
+        };
+
+        // GİRİŞ / ÇIKIŞ / MİSAFİR
+        const toggleBtn = document.getElementById('toggle-auth'); let isReg = false;
+        toggleBtn.addEventListener('click', () => { isReg = !isReg; document.getElementById('register-fields').classList.toggle('hidden'); document.getElementById('submit-btn').innerText = isReg ? "Kayıt Ol" : "Giriş Yap"; toggleBtn.innerText = isReg ? "Giriş Yap" : "Hesap Oluştur"; play('s-click'); });
+        
+        document.getElementById('auth-form').addEventListener('submit', async(e)=>{ 
+            e.preventDefault(); const em = document.getElementById('email').value; const pw = document.getElementById('password').value; 
+            try { 
+                if(isReg){ 
+                    const nick = document.getElementById('reg-nickname').value || "Anonim"; 
+                    const cred = await createUserWithEmailAndPassword(auth,em,pw); 
+                    await setDoc(doc(db,"users",cred.user.uid), {email:em, nickname:nick}); 
+                    await sendEmailVerification(cred.user); 
+                    Swal.fire("Mail Gönderildi","Spam kutusuna bak!","info"); 
+                } else { 
+                    const cred = await signInWithEmailAndPassword(auth,em,pw); 
+                    if(!cred.user.emailVerified) { await signOut(auth); Swal.fire("Onaylanmamış Mail","","error"); } 
+                } 
+            } catch(er) { play('s-error'); Swal.fire("Hata",er.message,"error"); } 
+        });
+
+        window.continueAsGuest = () => { isGuest=true; currentUser=null; document.getElementById('auth-screen').classList.add('hidden'); document.getElementById('page-home').classList.remove('hidden'); document.getElementById('posting-area').classList.add('hidden'); document.getElementById('guest-warning').classList.remove('hidden'); loadPosts(); loadShips(); loadPolls(); loadBest(); Swal.fire("Misafir Modu", "", "info"); };
+        window.logout = () => { signOut(auth); location.reload(); };
+
+        // AUTH STATE
+        onAuthStateChanged(auth, async (user) => {
+            if (user && user.emailVerified) {
+                currentUser = user; isGuest = false;
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('page-home').classList.remove('hidden');
+                document.getElementById('posting-area').classList.remove('hidden');
+                document.getElementById('guest-warning').classList.add('hidden');
+                if(user.email === ADMIN_EMAIL) { document.getElementById('btn-admin-panel').classList.remove('admin-only'); loadAdminMessages(); }
+                loadPosts(); loadShips(); loadBest(); loadPolls();
+            } else if (!isGuest) {
+                document.getElementById('auth-screen').classList.remove('hidden');
+            }
+        });
+
+        // İŞLEMLER
+        window.submitPost = async () => {
+            if(isGuest || !currentUser) return Swal.fire("Yetkisiz", "Giriş yap.", "error");
+            const userDoc = await getDoc(doc(db, "users", currentUser.uid));
+            if (userDoc.exists() && userDoc.data().banned) return Swal.fire('ENGEL!', 'Banlısın.', 'error');
+            const confirm = await Swal.fire({ title: 'Onaylıyor musun?', text: 'Boş veya hakaret silinir.', icon: 'question', showCancelButton: true, confirmButtonText: 'Evet', confirmButtonColor: '#6366f1' });
+            if(!confirm.isConfirmed) return;
+            const text = document.getElementById('post-text').value;
+            const cat = document.getElementById('post-cat').value;
+            if(!text.trim()) return Swal.fire("Boş atılamaz!","","error");
+            const nick = userDoc.exists() ? userDoc.data().nickname : "Anonim";
+            await addDoc(collection(db,"posts"), { text, category:cat, nickname:nick, authorUid:currentUser.uid, createdAt:serverTimestamp(), likes:0, likedBy:[] });
+            document.getElementById('post-text').value=""; play('s-magic'); showEmojiPop('🚀'); Swal.fire({icon:'success', title:'Paylaşıldı!', showConfirmButton:false, timer:1500});
+        };
+
+        window.submitShip = async () => {
+            if(isGuest) return Swal.fire("Misafirsin", "", "warning");
+            const userDoc = await getDoc(doc(db, "users", currentUser.uid));
+            if (userDoc.exists() && userDoc.data().banned) return Swal.fire('ENGEL!', 'Banlısın.', 'error');
+            const n1=document.getElementById('ship-name1').value; const n2=document.getElementById('ship-name2').value;
+            if(!n1 || !n2) return;
+            await addDoc(collection(db,"ships"), { n1, n2, likes:0, likedBy:[], createdAt:serverTimestamp() });
+            play('s-magic'); showEmojiPop('💘'); Swal.fire("Shiplendi!","","success");
+        };
+
+        function loadPosts() {
+            onSnapshot(query(collection(db,"posts"), orderBy("createdAt","desc"), limit(30)), snap => {
+                const c = document.getElementById('feed-container'); c.innerHTML="";
+                snap.forEach(d => {
+                    const data = d.data(); const isLiked = data.likedBy && currentUser && data.likedBy.includes(currentUser.uid);
+                    const isAdmin = currentUser?.email === ADMIN_EMAIL;
+                    let tagType = data.category.split(' ')[0];
+                    const likeBtn = isGuest ? `<button onclick="Swal.fire('Giriş Yap','','warning')" class="btn-3d btn-dark" style="width:auto; padding:8px 15px;"><i class="fas fa-heart"></i> ${data.likes||0}</button>` : `<button onclick="window.likePost('${d.id}', ${isLiked})" class="btn-3d btn-dark" style="width:auto; padding:8px 15px; color:${isLiked?'var(--accent)':'#cbd5e1'}"><i class="fas fa-heart"></i> ${data.likes||0}</button>`;
+                    const commentBtn = isGuest ? `<button onclick="Swal.fire('Gizli','','info')" class="btn-3d btn-dark" style="width:auto; padding:8px 15px;"><i class="fas fa-lock"></i></button>` : `<button onclick="window.toggleComments('${d.id}')" class="btn-3d btn-dark" style="width:auto; padding:8px 15px;"><i class="fas fa-comment"></i></button>`;
+                    const adminControls = isAdmin ? `<div class="admin-controls"><button class="btn-icon btn-delete" onclick="window.delItem('posts','${d.id}')"><i class="fas fa-trash"></i></button><button class="btn-icon btn-ban" onclick="window.banUser('${data.authorUid}')"><i class="fas fa-ban"></i></button></div>` : '';
+                    c.innerHTML += `<div class="post-card">${adminControls}<div style="font-weight:bold; margin-bottom:5px;"><span style="color:var(--primary)">${data.nickname}</span> <span class="tag tag-${tagType}" style="margin-left:5px;">${data.category}</span></div><div style="font-size:1.05rem; line-height:1.5;">${data.text}</div><div style="margin-top:15px; display:flex; gap:10px;">${likeBtn} ${commentBtn}</div><div id="comments-${d.id}" class="comments-area"><div id="list-${d.id}"></div><div style="display:flex; gap:5px; margin-top:10px;"><input type="text" id="in-${d.id}" placeholder="Yorum..." style="margin:0; padding:10px;"><button onclick="window.sendComment('${d.id}')" class="btn-3d btn-primary" style="width:auto; padding:10px;"><i class="fas fa-paper-plane"></i></button></div></div></div>`;
+                    if(currentUser) loadComments(d.id);
+                });
+            });
+        }
+
+        window.toggleComments = (id) => { if(isGuest) return; const el=document.getElementById(`comments-${id}`); el.style.display = el.style.display==='block'?'none':'block'; };
+        window.sendComment = async (id) => { if(isGuest) return; const txt=document.getElementById(`in-${id}`).value; if(!txt.trim()) return; const nick = (await getDoc(doc(db,"users",currentUser.uid))).data().nickname; await addDoc(collection(db,`posts/${id}/comments`), { text:txt, author:nick, createdAt:serverTimestamp() }); document.getElementById(`in-${id}`).value=""; play('s-magic'); };
+        function loadComments(id) { onSnapshot(query(collection(db,`posts/${id}/comments`), orderBy("createdAt","asc")), s => { const l = document.getElementById(`list-${id}`); if(l) { l.innerHTML=""; s.forEach(c => l.innerHTML+=`<div class="comment-item"><strong>${c.data().author}:</strong> ${c.data().text}</div>`); } }); }
+        window.likePost = async (id, done) => { if(isGuest || done) return; const ref = doc(db,"posts",id); const s = await getDoc(ref); let arr = s.data().likedBy||[]; arr.push(currentUser.uid); await updateDoc(ref, { likes:increment(1), likedBy:arr }); play('s-like'); };
+        
+        async function loadProfile() { if(!currentUser) return; const d = (await getDoc(doc(db, "users", currentUser.uid))).data(); document.getElementById('p-name').innerText = d.nickname; document.getElementById('p-email').innerText = currentUser.email; document.getElementById('p-avatar').innerText = d.nickname.charAt(0).toUpperCase(); document.getElementById('edit-nickname').value = d.nickname; }
+        window.updateProfile = async () => { const n = document.getElementById('edit-nickname').value; if(!n.trim()) return; await updateDoc(doc(db,"users",currentUser.uid), {nickname:n}); Swal.fire("Güncellendi","","success"); loadProfile(); };
+        
+        function loadShips() { onSnapshot(query(collection(db,"ships"), orderBy("createdAt","desc"), limit(20)), snap => { const c = document.getElementById('ship-feed'); c.innerHTML=""; snap.forEach(d => { const data = d.data(); const isLiked = currentUser && data.likedBy && data.likedBy.includes(currentUser.uid); const isAdmin = currentUser?.email === ADMIN_EMAIL; c.innerHTML += `<div class="ship-card">${isAdmin ? `<i class="fas fa-trash" style="float:right; cursor:pointer;" onclick="window.delItem('ships','${d.id}')"></i>` : ''}<h3>${data.n1} 💖 ${data.n2}</h3><button onclick="window.likeShip('${d.id}')" class="btn-3d btn-dark" style="width:auto; margin:0 auto; color:${isLiked?'var(--accent)':'white'}">❤️ ${data.likes}</button></div>`; }); }); }
+        window.likeShip = async (id) => { if(isGuest) return; const ref = doc(db,"ships",id); const s = await getDoc(ref); let arr = s.data().likedBy||[]; if(arr.includes(currentUser.uid)) return; arr.push(currentUser.uid); await updateDoc(ref, { likes:increment(1), likedBy:arr }); play('s-like'); };
+        window.votePoll = async (pollId, option) => { if(isGuest) return; const ref = doc(db,"polls",pollId); const s = await getDoc(ref); let arr = s.exists() ? (s.data().votedBy || []) : []; if(arr.includes(currentUser.uid)) return Swal.fire("Zaten Oyladın","","error"); arr.push(currentUser.uid); await setDoc(ref, { [option]: increment(1), votedBy: arr }, { merge: true }); play('s-pop'); Swal.fire("Kaydedildi","","success"); };
+        function loadPolls(){ onSnapshot(doc(db, "polls", "poll_exam"), doc => { if(doc.exists()){ document.getElementById('p-yes').innerText = doc.data().evet || 0; document.getElementById('p-no').innerText = doc.data().hayir || 0; } }); }
+        function loadBest() { onSnapshot(query(collection(db,"posts"), orderBy("likes","desc"), limit(1)), s => { const c = document.getElementById('best-content'); c.innerHTML=""; s.forEach(d => c.innerHTML+=`<div style="background:linear-gradient(45deg,#f59e0b,#78350f); padding:20px; border-radius:20px;"><h3>🥇 HAFTANIN İTİRAFI</h3><p>"${d.data().text}"</p></div>`); }); }
+        
+        window.banUser = async (uid) => { if(!confirm("Banla?")) return; await updateDoc(doc(db,"users",uid), {banned:true}); };
+        window.nukeFeed = async () => { if(!confirm("HEPSİNİ SİL?")) return; (await getDocs(query(collection(db,"posts")))).forEach(d=>deleteDoc(d.ref)); };
+        window.delItem = async (c,id) => { if(confirm("Sil?")) await deleteDoc(doc(db,c,id)); };
+        function loadAdminMessages() { onSnapshot(query(collection(db,"admin_messages"), orderBy("date","desc")), s => { const c = document.getElementById('admin-msg-feed'); c.innerHTML=""; s.forEach(d => c.innerHTML+=`<div style="background:#334155; padding:10px; margin-bottom:10px; border-radius:10px;"><small>${d.data().sender}</small><p>${d.data().text}</p></div>`); }); }
+        window.sendContact = async () => { if(!currentUser) return; const t = document.getElementById('contact-msg').value; if(t) await addDoc(collection(db,"admin_messages"), { text:t, sender:currentUser.email, date:serverTimestamp() }); play('s-magic'); Swal.fire("İletildi","","success"); };
+
+        setInterval(() => { const f = document.createElement('div'); f.classList.add('snowflake'); f.innerHTML='❄'; f.style.left = Math.random()*100+'vw'; f.style.animationDuration = Math.random()*3+3+'s'; f.style.fontSize=Math.random()*10+10+'px'; document.getElementById('snow-container').appendChild(f); setTimeout(()=>f.remove(),6000); }, 200);
+
+    </script>
+</body>
+</html>
